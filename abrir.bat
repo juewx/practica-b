@@ -6,4 +6,4 @@ if not exist "%brave%" (
   echo No se encontro Brave.
   exit /b 1
 )
-start "" "%brave%" --no-first-run --user-data-dir="%LocalAppData%\PracticaClaseB\perfil" --load-extension="%LocalAppData%\PracticaClaseB\extension" "https://practicatest.cl/examen-teorico/clase-B/test-online?id-test=97122&modo=aprendizaje"
+start "" "%brave%" --no-first-run --user-data-dir="%LocalAppData%\PracticaClaseB\perfil" --load-extension="%LocalAppData%\PracticaClaseB\extension" "about:blank"

@@ -10,4 +10,4 @@ copy /Y "%~dp0abrir.bat" "%destino%\abrir.bat" >nul || exit /b 1
 powershell.exe -NoProfile -Command "$shell = New-Object -ComObject WScript.Shell; $link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Practica Clase B.lnk')); $link.TargetPath = Join-Path $env:destino 'abrir.bat'; $link.WorkingDirectory = $env:destino; $link.Save()"
 if errorlevel 1 exit /b 1
 echo Instalado. Usa Practica Clase B en el escritorio.
-call "%destino%\abrir.bat"
+exit /b 0
