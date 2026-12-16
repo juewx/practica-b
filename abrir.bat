@@ -9,15 +9,17 @@ echo       %esc%[90m--------------------------------------------------------%esc
 echo            %esc%[96mPRACTICA CLASE B%esc%[0m        Chrome / Edge / Brave
 echo       %esc%[90m--------------------------------------------------------%esc%[0m
 echo.
-echo            [%esc%[92m1%esc%[0m]  Marcar respuestas en el test abierto
+echo            [%esc%[92m1%esc%[0m]  Marcar en 1 minuto
+echo            [%esc%[92m2%esc%[0m]  Marcar en 2 minutos
 echo            [ H]  Ayuda
 echo            [ F]  Salir del menu
 echo.
 echo       Deja visible una sola ventana con el test de PracticaTest.
 echo.
-choice /n /c 1HF0 /m "      Pulsa 1, H o F: "
-if "%errorlevel%"=="2" goto ayuda
-if not "%errorlevel%"=="1" exit /b 0
+choice /n /c 12HF0 /m "      Pulsa 1, 2, H o F: "
+set "minutosPractica=%errorlevel%"
+if "%minutosPractica%"=="3" goto ayuda
+if not "%minutosPractica%"=="1" if not "%minutosPractica%"=="2" exit /b 0
 echo.
 echo Leyendo el test...
 powershell.exe -NoProfile -Command ^
@@ -56,12 +58,34 @@ powershell.exe -NoProfile -Command ^
   "  }" ^
   "  return $answer" ^
   "};" ^
+  "function Wait-PracticeDelay {" ^
+  "  $seconds=60 * [int]$env:minutosPractica;" ^
+  "  $timer=[Diagnostics.Stopwatch]::StartNew();" ^
+  "  Write-Host 'Manten el test visible. Pulsa F en esta ventana para cancelar.';" ^
+  "  $previous=0;" ^
+  "  while ($timer.Elapsed.TotalSeconds -lt $seconds) {" ^
+  "    if (![Console]::IsInputRedirected -and [Console]::KeyAvailable -and [Console]::ReadKey($true).Key -eq 'F') {Write-Host ''; exit 9};" ^
+  "    $remaining=$seconds-[math]::Floor($timer.Elapsed.TotalSeconds);" ^
+  "    if ($remaining -ne $previous) {" ^
+  "      $previous=$remaining;" ^
+  "      $time=[TimeSpan]::FromSeconds($remaining);" ^
+  "      [Console]::Write(([string][char]13 + 'Tiempo restante {0:mm\:ss}  ' -f $time))" ^
+  "    };" ^
+  "    Start-Sleep -Milliseconds 100" ^
+  "  };" ^
+  "  Write-Host ([string][char]13 + 'Marcando respuestas...     ')" ^
+  "};" ^
   "try {" ^
   "  $pages=@(Find-PracticePages);" ^
   "  if (!$pages.Count) {Write-Host 'Selecciona la pestana del test Clase B y vuelve a pulsar 1.'; exit 1};" ^
   "  if ($pages.Count -gt 1) {Write-Host 'Hay varios tests. Minimiza las otras ventanas y pulsa 1.'; exit 1};" ^
   "  $lists=@(Find-Controls $pages[0] List | Where-Object {$_.Current.ClassName -match '\btest_simple\b'});" ^
   "  if (!$lists.Count) {Write-Host 'No se encontraron opciones. Espera a que cargue el test.'; exit 1};" ^
+  "  Wait-PracticeDelay;" ^
+  "  $current=@(Find-PracticePages);" ^
+  "  if ($current.Count -ne 1 -or ![Windows.Automation.Automation]::Compare($pages[0],$current[0])) {" ^
+  "    Write-Host 'La pestana cambio. Se cancelo la espera.'; exit 1" ^
+  "  };" ^
   "  $pending=@(); $index=0;" ^
   "  foreach ($list in $lists) {" ^
   "    $index++; $answer=Get-PracticeOption $list;" ^
@@ -77,6 +101,7 @@ powershell.exe -NoProfile -Command ^
   "  Write-Host ($lists.Count-$pending.Count) 'de' $lists.Count 'respuestas marcadas.';" ^
   "  if ($pending.Count) {Write-Host 'Revisa las preguntas' ($pending -join ', ')}" ^
   "} catch {Write-Host 'No se pudo completar la lectura. Revisa el test y vuelve a pulsar 1.'; Write-Host $_.Exception.Message; exit 1}"
+if "%errorlevel%"=="9" goto menu
 echo.
 pause
 goto menu
@@ -85,10 +110,11 @@ goto menu
 cls
 echo.
 echo       1. Deja el simulador Clase B abierto en PracticaTest Chile.
-echo       2. Vuelve a este menu y pulsa 1. Espera el recuento.
+echo       2. Vuelve a este menu y pulsa 1 o 2 para esperar esos minutos.
 echo       3. Revisa las respuestas en la pagina.
 echo.
-echo       Para salir del menu pulsa F. La pagina sigue abierta.
+echo       Durante la cuenta atras, F cancela y vuelve al menu.
+echo       En el menu, F sale y deja la pagina abierta.
 echo       Si hay varios tests, minimiza las otras ventanas.
 echo       Si faltan datos, se indicaran las preguntas pendientes.
 echo.

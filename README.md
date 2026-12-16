@@ -1,12 +1,17 @@
 # Práctica Clase B desde CMD
 
-En Windows, deja visible el test de Clase B de PracticaTest Chile. Abre CMD, pega este comando y pulsa **1** en el menú.
+En Windows, deja visible el test de Clase B de PracticaTest Chile. Abre CMD y pega este comando.
 
 ```cmd
 "%LOCALAPPDATA%\PracticaClaseB\abrir.bat"
 ```
 
-**H** muestra la ayuda. **F** cierra el menú y deja la pestaña abierta.
+- **1** espera un minuto antes de marcar las respuestas.
+- **2** espera dos minutos.
+- **F** durante la cuenta regresiva cancela la espera y vuelve al menú.
+- **H** abre la ayuda. **F** desde el menú sale y deja la pestaña abierta.
+
+La espera se aplica una sola vez al inicio. Mantén la misma pestaña visible durante la cuenta regresiva.
 
 ## Instalar o actualizar en otra PC
 
