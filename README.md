@@ -1,36 +1,32 @@
-# Práctica Clase B desde CMD
+﻿# Respuestas de practica desde CMD
 
-En Windows, deja visible el test de Clase B de PracticaTest Chile. Abre CMD y pega este comando.
+## Uso
 
-```cmd
-"%LOCALAPPDATA%\PracticaClaseB\abrir.bat"
-```
+Deja visible el test en Chrome, Edge o Brave. En CMD pega:
 
-Cada pulsación marca **una sola pregunta**. El menú busca la primera pregunta pendiente que pueda identificar y respeta las respuestas que ya elegiste.
+    "%LOCALAPPDATA%\PracticaClaseB\abrir.bat"
 
-- **0** marca ahora.
-- **1** espera un minuto.
-- **2** espera dos minutos.
-- **F** durante la cuenta regresiva cancela la espera y vuelve al menú.
-- **H** abre la ayuda. **F** desde el menú sale y deja la pestaña abierta.
+Elige un modo:
 
-Mantén visible la misma pestaña durante la espera. Si contestas mientras corre el reloj, el menú cancela esa acción. Para responder otra pregunta, vuelve a pulsar **0**, **1** o **2**.
+- **0** marca una pregunta ahora.
+- **1** marca una pregunta después de un minuto.
+- **2** marca una pregunta después de dos minutos.
+- **3** responde todas las preguntas pendientes de la página.
+- **H** muestra ayuda y **F** sale del menú.
 
-## Instalar o actualizar en otra PC
+El programa selecciona respuestas, pero no envía ni finaliza el formulario.
 
-Copia las líneas en CMD y pulsa Enter. La descarga se guarda en la carpeta temporal y el menú queda en `%LOCALAPPDATA%\PracticaClaseB`.
+## Primera instalación o actualización
 
-```cmd
-cd /d "%TEMP%" && curl.exe -fL https://github.com/juewx/practica-b/archive/main.zip -o practica-b.zip && tar.exe -xf practica-b.zip
-call "%TEMP%\practica-b-main\instalar.bat" && call "%LOCALAPPDATA%\PracticaClaseB\abrir.bat"
-```
+Pega esto en CMD. El ZIP se descarga en %TEMP% y el programa se instala en %LOCALAPPDATA%.
 
-También puedes [descargar el ZIP](https://github.com/juewx/practica-b/archive/main.zip), extraerlo y ejecutar `abrir.bat` directamente. Si tenías el menú anterior abierto, sal con **F** antes de usar la nueva versión.
+    cd /d "%TEMP%" && curl.exe -fL https://github.com/juewx/practica-b/archive/main.zip -o practica-b.zip && tar.exe -xf practica-b.zip
+    call "%TEMP%\practica-b-main\instalar.bat" && call "%LOCALAPPDATA%\PracticaClaseB\abrir.bat"
 
-## Cómo se comprueban las selecciones
+En los tests genéricos se necesita Ollama y el modelo local gemma3:4b. Instala Ollama si hace falta, abre CMD y ejecuta una vez:
 
-El menú usa los controles de accesibilidad de Windows en una pestaña visible de PracticaTest. Funciona sin instalar una extensión. Identifica la opción que indica el simulador y comprueba que quedó seleccionada. El menú muestra el número de la pregunta marcada. La corrección final se hace en la página.
+    ollama pull gemma3:4b
 
-Si hay varios tests abiertos, minimiza las otras ventanas. Si la página cambia de estructura o faltan identificadores, el menú puede saltarse preguntas. Revísalas en la página.
+La descarga ocupa varios GB. Ollama analiza las preguntas localmente en esa PC. El simulador de PracticaTest usa su propia clave y no necesita IA.
 
-Probado en Brave en un test de 35 preguntas. La detección incluye Chrome y Edge, pendientes de prueba completa. En la extensión opcional, elige **Ahora**, **1 minuto** o **2 minutos** y pulsa **Marcar una**. Durante la espera puedes pulsar **Cancelar**.
+El programa usa los controles de accesibilidad de Windows. El test debe exponer pregunta y opciones como texto y botones de opción o casillas. Conserva las opciones que ya estaban seleccionadas, y deja pendientes preguntas ambiguas, subjetivas, con varias respuestas, con imágenes no leídas o con opciones que no puede reconocer. La IA local puede equivocarse. Revisa las selecciones antes de entregar el test.
