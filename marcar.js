@@ -1,5 +1,5 @@
 (() => {
-  if (new URL(location.href).searchParams.get('modo') !== 'aprendizaje') return;
+  if (location.pathname !== '/examen-teorico/clase-B/test-online') return;
   const test = document.querySelector('#content-test');
   if (!test || document.getElementById('practica-estado')) return;
 
@@ -39,7 +39,7 @@
     if (!preguntas.length) estado.textContent = 'No se encontraron preguntas.';
   }
 
-  estado.textContent = 'Marcar respuestas · 67';
+  estado.textContent = 'Marcar respuestas · 1';
   estado.addEventListener('click', () => {
     estado.disabled = true;
     estado.textContent = 'Marcando…';

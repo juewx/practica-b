@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Práctica Clase B",
-  "version": "1.1.0",
-  "description": "Marca las respuestas en el simulador de aprendizaje de PracticaTest Chile.",
+  "version": "1.1.1",
+  "description": "Marca las respuestas en el simulador de Clase B de PracticaTest Chile.",
   "content_scripts": [
     {
       "matches": [
