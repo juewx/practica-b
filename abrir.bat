@@ -10,13 +10,15 @@ echo            %esc%[96mPRACTICA CLASE B%esc%[0m        Chrome / Edge / Brave
 echo       %esc%[90m--------------------------------------------------------%esc%[0m
 echo.
 echo            [%esc%[92m1%esc%[0m]  Marcar respuestas en la practica abierta
+echo            [ H]  Ver los pasos de instalacion y uso
 echo            [ F]  Salir del menu
 echo.
 echo       Deja visible el test de practica de Clase B.
 echo       Carpeta para cargar la extension en el navegador:
 echo       %LocalAppData%\PracticaClaseB\extension
 echo.
-choice /n /c 1F0 /m "      Pulsa 1 o F: "
+choice /n /c 1HF0 /m "      Pulsa 1, H o F: "
+if "%errorlevel%"=="2" goto ayuda
 if not "%errorlevel%"=="1" exit /b 0
 powershell.exe -NoProfile -Command ^
   "$ErrorActionPreference='Stop'; Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes;" ^
@@ -44,6 +46,28 @@ powershell.exe -NoProfile -Command ^
   "if (!$button.Current.IsEnabled) {Write-Host 'La practica ya se esta procesando.'; exit 1};" ^
   "$button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();" ^
   "Write-Host 'Solicitud enviada. Comprueba el resultado en la pagina.'"
+echo.
+pause
+goto menu
+
+:ayuda
+cls
+echo.
+echo       PRIMERA VEZ EN ESTE NAVEGADOR
+echo.
+echo       1. Escribe en la barra de direcciones la ruta que corresponda:
+echo          Chrome     chrome://extensions
+echo          Edge       edge://extensions
+echo          Brave      brave://extensions
+echo.
+echo       2. Activa Modo de desarrollador y elige Cargar descomprimida.
+echo          Selecciona esta carpeta:
+echo          %LocalAppData%\PracticaClaseB\extension
+echo.
+echo          Si ya esta instalada, pulsa Recargar en Practica Clase B.
+echo.
+echo       3. Abre el test o recargalo cuando puedas reiniciarlo.
+echo          Deja un solo test visible. Vuelve al menu y pulsa 1.
 echo.
 pause
 goto menu
