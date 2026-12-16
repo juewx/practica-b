@@ -6,12 +6,15 @@ En Windows, deja visible el test de Clase B de PracticaTest Chile. Abre CMD y pe
 "%LOCALAPPDATA%\PracticaClaseB\abrir.bat"
 ```
 
-- **1** espera un minuto antes de marcar las respuestas.
+Cada pulsación marca **una sola pregunta**. El menú busca la primera pregunta pendiente que pueda identificar y respeta las respuestas que ya elegiste.
+
+- **0** marca ahora.
+- **1** espera un minuto.
 - **2** espera dos minutos.
 - **F** durante la cuenta regresiva cancela la espera y vuelve al menú.
 - **H** abre la ayuda. **F** desde el menú sale y deja la pestaña abierta.
 
-La espera se aplica una sola vez al inicio. Mantén la misma pestaña visible durante la cuenta regresiva.
+Mantén visible la misma pestaña durante la espera. Si contestas mientras corre el reloj, el menú cancela esa acción. Para responder otra pregunta, vuelve a pulsar **0**, **1** o **2**.
 
 ## Instalar o actualizar en otra PC
 
@@ -26,8 +29,8 @@ También puedes [descargar el ZIP](https://github.com/juewx/practica-b/archive/m
 
 ## Cómo se comprueban las selecciones
 
-El menú usa los controles de accesibilidad de Windows en una pestaña visible de PracticaTest. Funciona sin instalar una extensión. Identifica la opción que indica el simulador y comprueba que quedó seleccionada. El contador muestra selecciones verificadas. La corrección final se hace en la página.
+El menú usa los controles de accesibilidad de Windows en una pestaña visible de PracticaTest. Funciona sin instalar una extensión. Identifica la opción que indica el simulador y comprueba que quedó seleccionada. El menú muestra el número de la pregunta marcada. La corrección final se hace en la página.
 
-Si hay varios tests abiertos, minimiza las otras ventanas. Si la página cambia la estructura o faltan identificadores, revisa las preguntas que el menú muestre como pendientes. El menú también puede actualizar respuestas elegidas previamente en preguntas editables.
+Si hay varios tests abiertos, minimiza las otras ventanas. Si la página cambia de estructura o faltan identificadores, el menú puede saltarse preguntas. Revísalas en la página.
 
-Probado en Brave con las 35 preguntas de la práctica. La detección incluye Chrome y Edge, pendientes de prueba completa. Quienes ya usaban la extensión pueden conservarla de forma opcional.
+Probado en Brave en un test de 35 preguntas. La detección incluye Chrome y Edge, pendientes de prueba completa. En la extensión opcional, elige **Ahora**, **1 minuto** o **2 minutos** y pulsa **Marcar una**. Durante la espera puedes pulsar **Cancelar**.
