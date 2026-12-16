@@ -9,43 +9,74 @@ echo       %esc%[90m--------------------------------------------------------%esc
 echo            %esc%[96mPRACTICA CLASE B%esc%[0m        Chrome / Edge / Brave
 echo       %esc%[90m--------------------------------------------------------%esc%[0m
 echo.
-echo            [%esc%[92m1%esc%[0m]  Marcar respuestas en la practica abierta
-echo            [ H]  Ver los pasos de instalacion y uso
+echo            [%esc%[92m1%esc%[0m]  Marcar respuestas en el test abierto
+echo            [ H]  Ayuda
 echo            [ F]  Salir del menu
 echo.
-echo       Deja visible el test de practica de Clase B.
-echo       Carpeta para cargar la extension en el navegador:
-echo       %LocalAppData%\PracticaClaseB\extension
+echo       Deja visible una sola ventana con el test de PracticaTest.
 echo.
 choice /n /c 1HF0 /m "      Pulsa 1, H o F: "
 if "%errorlevel%"=="2" goto ayuda
 if not "%errorlevel%"=="1" exit /b 0
+echo.
+echo Leyendo el test...
 powershell.exe -NoProfile -Command ^
   "$ErrorActionPreference='Stop'; Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes;" ^
-  "$scope=[Windows.Automation.TreeScope]::Descendants;" ^
-  "$name=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::NameProperty,'Practica Clase B - Marcar respuestas');" ^
-  "$docs=New-Object Windows.Automation.PropertyCondition([Windows.Automation.AutomationElement]::ControlTypeProperty,[Windows.Automation.ControlType]::Document);" ^
-  "$browsers=@{brave='brave://extensions';chrome='chrome://extensions';msedge='edge://extensions'};" ^
-  "$root=[Windows.Automation.AutomationElement]::RootElement;" ^
-  "$windows=$root.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition);" ^
-  "$tests=@(foreach ($window in $windows) {" ^
-  "if ($window.Current.IsOffscreen -or $window.Current.Name -notmatch 'Conaset|PracticaTest') {continue};" ^
-  "$browser=(Get-Process -Id $window.Current.ProcessId -ErrorAction SilentlyContinue).ProcessName;" ^
-  "if (!$browser -or !$browsers.ContainsKey($browser)) {continue};" ^
-  "foreach ($doc in $window.FindAll($scope,$docs)) {" ^
-  "if ($doc.Current.IsOffscreen) {continue};" ^
-  "$url=$doc.GetCurrentPropertyValue([Windows.Automation.ValuePattern]::ValueProperty);" ^
-  "if ($url -match '^https://practicatest\.cl/examen-teorico/clase-B/test-online/?(?:[?#]|$)') {" ^
-  "[pscustomobject]@{Page=$doc; Extensions=$browsers[$browser]} } } });" ^
-  "if (!$tests.Count) {Write-Host 'Deja visible el simulador Clase B en Chrome, Edge o Brave.'; exit 1};" ^
-  "$ready=@($tests | Where-Object { $_.Page.FindFirst($scope,$name) }); if ($ready.Count -eq 1) {$tests=$ready};" ^
-  "if ($tests.Count -gt 1) {Write-Host 'Hay varios tests. Minimiza las otras ventanas y pulsa 1.'; exit 1};" ^
-  "$test=$tests[0]; $button=$test.Page.FindFirst($scope,$name);" ^
-  "if (!$button -or $button.Current.ControlType -ne [Windows.Automation.ControlType]::Button) {" ^
-  "Write-Host 'Test detectado. Carga o actualiza la extension en' $test.Extensions; Write-Host 'Luego recarga la pagina cuando puedas reiniciar la practica.'; exit 1};" ^
-  "if (!$button.Current.IsEnabled) {Write-Host 'La practica ya se esta procesando.'; exit 1};" ^
-  "$button.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();" ^
-  "Write-Host 'Solicitud enviada. Comprueba el resultado en la pagina.'"
+  "function Find-Controls($parent, $type) {" ^
+  "  $property=[Windows.Automation.AutomationElement]::ControlTypeProperty;" ^
+  "  $filter=New-Object Windows.Automation.PropertyCondition($property,[Windows.Automation.ControlType]::$type);" ^
+  "  $parent.FindAll([Windows.Automation.TreeScope]::Descendants,$filter)" ^
+  "};" ^
+  "function Find-PracticePages {" ^
+  "  $root=[Windows.Automation.AutomationElement]::RootElement;" ^
+  "  $windows=$root.FindAll([Windows.Automation.TreeScope]::Children,[Windows.Automation.Condition]::TrueCondition);" ^
+  "  foreach ($window in $windows) {" ^
+  "    if ($window.Current.IsOffscreen -or $window.Current.Name -notmatch 'Conaset|PracticaTest') {continue};" ^
+  "    $browser=Get-Process -Id $window.Current.ProcessId -ErrorAction SilentlyContinue;" ^
+  "    if ($browser.ProcessName -notin 'brave','chrome','msedge') {continue};" ^
+  "    foreach ($doc in Find-Controls $window Document) {" ^
+  "      if ($doc.Current.IsOffscreen) {continue};" ^
+  "      $url=$doc.GetCurrentPropertyValue([Windows.Automation.ValuePattern]::ValueProperty);" ^
+  "      if ($url -match '^https://practicatest\.cl/examen-teorico/clase-B/test-online/?(?:[?#]|$)') {$doc}" ^
+  "    }" ^
+  "  }" ^
+  "};" ^
+  "function Get-PracticeOption($list) {" ^
+  "  $items=@(Find-Controls $list ListItem);" ^
+  "  if ($items.Count -lt 2 -or $items.Count -gt 9) {return};" ^
+  "  $seen=@{}; $answer=$null; $group=$null;" ^
+  "  foreach ($item in $items) {" ^
+  "    $id=$item.Current.AutomationId;" ^
+  "    if ($id -notmatch '^([0-9]+)([1-9])([01])$') {return};" ^
+  "    if (!$group) {$group=$Matches[1]};" ^
+  "    $number=[int]$Matches[2];" ^
+  "    if ($group -ne $Matches[1] -or $number -gt $items.Count -or $seen[$number]) {return};" ^
+  "    $seen[$number]=$true;" ^
+  "    if ($Matches[3] -eq '1') {if ($answer) {return}; $answer=$item}" ^
+  "  }" ^
+  "  return $answer" ^
+  "};" ^
+  "try {" ^
+  "  $pages=@(Find-PracticePages);" ^
+  "  if (!$pages.Count) {Write-Host 'Selecciona la pestana del test Clase B y vuelve a pulsar 1.'; exit 1};" ^
+  "  if ($pages.Count -gt 1) {Write-Host 'Hay varios tests. Minimiza las otras ventanas y pulsa 1.'; exit 1};" ^
+  "  $lists=@(Find-Controls $pages[0] List | Where-Object {$_.Current.ClassName -match '\btest_simple\b'});" ^
+  "  if (!$lists.Count) {Write-Host 'No se encontraron opciones. Espera a que cargue el test.'; exit 1};" ^
+  "  $pending=@(); $index=0;" ^
+  "  foreach ($list in $lists) {" ^
+  "    $index++; $answer=Get-PracticeOption $list;" ^
+  "    if (!$answer) {$pending+=$index; continue};" ^
+  "    if ($answer.Current.ClassName -match '\bactive\b') {continue};" ^
+  "    if ($list.Current.ClassName -match '\bread_only\b') {$pending+=$index; continue};" ^
+  "    $links=@(Find-Controls $answer Hyperlink);" ^
+  "    if ($links.Count -ne 1 -or !$links[0].Current.IsEnabled -or $links[0].Current.Name -notmatch '^[A-I]\)') {$pending+=$index; continue};" ^
+  "    $links[0].GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke();" ^
+  "    for ($retry=0; $retry -lt 10 -and $answer.Current.ClassName -notmatch '\bactive\b'; $retry++) {Start-Sleep -Milliseconds 50};" ^
+  "    if ($answer.Current.ClassName -notmatch '\bactive\b') {$pending+=$index}" ^
+  "  };" ^
+  "  Write-Host ($lists.Count-$pending.Count) 'de' $lists.Count 'respuestas marcadas.';" ^
+  "  if ($pending.Count) {Write-Host 'Revisa las preguntas' ($pending -join ', ')}" ^
+  "} catch {Write-Host 'No se pudo completar la lectura. Revisa el test y vuelve a pulsar 1.'; Write-Host $_.Exception.Message; exit 1}"
 echo.
 pause
 goto menu
@@ -53,21 +84,13 @@ goto menu
 :ayuda
 cls
 echo.
-echo       PRIMERA VEZ EN ESTE NAVEGADOR
+echo       1. Deja el simulador Clase B abierto en PracticaTest Chile.
+echo       2. Vuelve a este menu y pulsa 1. Espera el recuento.
+echo       3. Revisa las respuestas en la pagina.
 echo.
-echo       1. Escribe en la barra de direcciones la ruta que corresponda:
-echo          Chrome     chrome://extensions
-echo          Edge       edge://extensions
-echo          Brave      brave://extensions
-echo.
-echo       2. Activa Modo de desarrollador y elige Cargar descomprimida.
-echo          Selecciona esta carpeta:
-echo          %LocalAppData%\PracticaClaseB\extension
-echo.
-echo          Si ya esta instalada, pulsa Recargar en Practica Clase B.
-echo.
-echo       3. Abre el test o recargalo cuando puedas reiniciarlo.
-echo          Deja un solo test visible. Vuelve al menu y pulsa 1.
+echo       Para salir del menu pulsa F. La pagina sigue abierta.
+echo       Si hay varios tests, minimiza las otras ventanas.
+echo       Si faltan datos, se indicaran las preguntas pendientes.
 echo.
 pause
 goto menu

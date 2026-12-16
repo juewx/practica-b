@@ -1,6 +1,6 @@
 @echo off
 setlocal
-echo Se quitara Practica Clase B y su acceso directo. Quita tambien la extension desde el navegador.
+echo Se quitara el programa. Si usabas la extension anterior, quitala tambien del navegador.
 choice /c SN /n /m "Desinstalar [S/N]? "
 if not "%errorlevel%"=="1" exit /b 0
 powershell.exe -NoProfile -Command ^
