@@ -7,7 +7,8 @@ for %%F in (manifest.json marcar.js) do (
   copy /Y "%~dp0%%F" "%destino%\extension\%%F" >nul || exit /b 1
 )
 copy /Y "%~dp0abrir.bat" "%destino%\abrir.bat" >nul || exit /b 1
-powershell.exe -NoProfile -Command "$shell = New-Object -ComObject WScript.Shell; $link = $shell.CreateShortcut((Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Practica Clase B.lnk')); $link.TargetPath = Join-Path $env:destino 'abrir.bat'; $link.WorkingDirectory = $env:destino; $link.Save()"
+powershell.exe -NoProfile -Command "$ErrorActionPreference='Stop'; $link=Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'Practica Clase B.lnk'; if ((Test-Path -LiteralPath $link -PathType Leaf) -and (New-Object -ComObject WScript.Shell).CreateShortcut($link).TargetPath -eq (Join-Path $env:destino 'abrir.bat')) {Remove-Item -LiteralPath $link}"
 if errorlevel 1 exit /b 1
-echo Instalado. Usa Practica Clase B en el escritorio.
+echo Instalado. Para abrir el menu desde CMD ejecuta:
+echo "%destino%\abrir.bat"
 exit /b 0
