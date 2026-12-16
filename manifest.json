@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Práctica Clase B",
+  "version": "1.0.0",
+  "description": "Marca las respuestas en el simulador de aprendizaje de PracticaTest Chile.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://practicatest.cl/examen-teorico/clase-B/test-online*"
+      ],
+      "js": [
+        "marcar.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
