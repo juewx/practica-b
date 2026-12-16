@@ -1,5 +1,5 @@
 (() => {
-  if (location.pathname !== '/examen-teorico/clase-B/test-online') return;
+  if (location.pathname.replace(/\/$/, '') !== '/examen-teorico/clase-B/test-online') return;
   const test = document.querySelector('#content-test');
   if (!test || document.getElementById('practica-estado')) return;
 
